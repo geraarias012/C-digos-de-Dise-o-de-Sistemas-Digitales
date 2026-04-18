@@ -1,0 +1,31 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+-- Uncomment the following library declaration if using
+-- arithmetic functions with Signed or Unsigned values
+--use IEEE.NUMERIC_STD.ALL;
+
+-- Uncomment the following library declaration if instantiating
+-- any Xilinx primitives in this code.
+--library UNISIM;
+--use UNISIM.VComponents.all;
+
+entity FlipflopD is
+Port(D, Resetn, Clock : in std_logic;
+	Q : out std_logic);
+end FlipflopD;
+
+architecture Behavioral of FlipflopD is
+
+begin
+	process (Resetn, Clock)
+	Begin 
+	If Resetn = '0' then
+	Q <= '0';
+	Elsif Clock'EVENT AND Clock = '1' then
+	Q <= D;
+	End if;
+	end process;
+
+
+end Behavioral;

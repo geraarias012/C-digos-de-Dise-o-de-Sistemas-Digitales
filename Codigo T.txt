@@ -1,0 +1,39 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+-- Uncomment the following library declaration if using
+-- arithmetic functions with Signed or Unsigned values
+--use IEEE.NUMERIC_STD.ALL;
+
+-- Uncomment the following library declaration if instantiating
+-- any Xilinx primitives in this code.
+--library UNISIM;
+--use UNISIM.VComponents.all;
+
+entity ff is
+
+Port(T, Resetn, Clock : in std_logic;
+	Q : out std_logic);
+
+end ff;
+
+architecture Behavioral of ff is
+
+	   signal output : std_logic;
+
+		begin
+			process (Resetn, Clock)
+			Begin 
+			If Resetn = '0' then
+			output <= '0';
+			Elsif Clock'EVENT AND Clock = '1' then
+				IF T = '1' THEN 
+				output <= not output;
+				ELSE
+				output <= output;
+				END IF;
+			End if;
+			end process;
+			Q <= output;
+
+end Behavioral;

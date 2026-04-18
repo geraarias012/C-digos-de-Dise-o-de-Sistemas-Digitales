@@ -1,0 +1,57 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+-- Uncomment the following library declaration if using
+-- arithmetic functions with Signed or Unsigned values
+--use IEEE.NUMERIC_STD.ALL;
+
+-- Uncomment the following library declaration if instantiating
+-- any Xilinx primitives in this code.
+--library UNISIM;
+--use UNISIM.VComponents.all;
+
+entity SerieParalelo is
+	GENERIC  (N : INTEGER :=4);
+	PORT (R: IN STD_LOGIC_VECTOR(N-1 Downto 0);
+	Clock : IN STD_LOGIC;
+	Clk : OUT STD_LOGIC;
+	L, w :IN STD_LOGIC;
+	Q: BUFFER STD_LOGIC_VECTOR(N-1 DOWNTO 0));
+end SerieParalelo;
+
+architecture Behavioral of SerieParalelo is
+
+	constant max_count: integer := 100000000;
+	signal count: integer range 0 to max_count;
+	signal clk_state: std_logic:= '0';
+
+BEGIN
+
+	gen_clock: process(Clock, clk_state, count)
+
+	begin
+		if Clock'event and Clock = '1' then
+			if count < max_count then
+				count <= count + 1;
+			else 
+				clk_state <= not clk_state;
+				count <=0;
+			end if;
+		end if;
+	end process;
+
+	Clk <= clk_state;
+
+	PROCESS
+	BEGIN
+		WAIT UNTIL Clk'EVENT AND Clk ='1';
+			IF L = '1' THEN
+				Q <= R;
+			ELSE
+				Genebits: FOr i In 0 TO N-2 LOOP
+				Q(i) <= Q(i + 1);
+			END LOOP;
+				Q(N-1) <= w;
+			END IF;
+	END PROCESS;
+end Behavioral;

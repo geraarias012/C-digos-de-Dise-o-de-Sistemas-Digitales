@@ -1,0 +1,172 @@
+----------------------------------------------------------------------------------
+-- Company: 
+-- Engineer: 
+-- 
+-- Create Date:    04:42:57 03/08/2023 
+-- Design Name: 
+-- Module Name:    RegistroG - Behavioral 
+-- Project Name: 
+-- Target Devices: 
+-- Tool versions: 
+-- Description: 
+--
+-- Dependencies: 
+--
+-- Revision: 
+-- Revision 0.01 - File Created
+-- Additional Comments: 
+--
+----------------------------------------------------------------------------------
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+use IEEE.STD_LOGIC_arith.ALL;
+
+-- Uncomment the following library declaration if using
+-- arithmetic functions with Signed or Unsigned values
+--use IEEE.NUMERIC_STD.ALL;
+
+-- Uncomment the following library declaration if instantiating
+-- any Xilinx primitives in this code.
+--library UNISIM;
+--use UNISIM.VComponents.all;
+
+entity contador is
+
+	PORT (Clock, Reset, dir : IN STD_LOGIC;
+	Q,W: OUT STD_LOGIC_VECTOR(6 DOWNTO 0));
+
+end contador;
+
+architecture Behavioral of contador is
+--FPGA
+--	constant max_count: integer := 25000000;
+--Simulacion
+	constant max_count: integer := 1;
+	
+	signal count: integer range 0 to max_count;
+	signal clk1s: std_logic:= '0';
+	signal clk10s: std_logic:= '0';
+	signal cuenta1: integer:=0;
+	signal cuenta2: integer:=0;
+	
+begin
+
+	gen_clock: process(Clock, clk1s, count)
+	begin
+		if Clock'event and Clock = '1' then
+			if count < max_count then
+				count <= count + 1;
+			else 
+				clk1s <= not clk1s;
+				count <=0;
+			end if;
+		end if;
+	end process;
+
+unidades: process (clk1s, Reset, cuenta1, cuenta2, dir)
+begin
+   if Reset ='1' then
+		if dir = '0' then
+			cuenta1<=0;
+			clk10s<='0';
+		else 
+			cuenta1<=5;
+			clk10s<='0';
+		end if;
+   elsif ( clk1s'event and clk1s='1') then
+	if dir = '0' then
+		if (cuenta2 = 6 and cuenta1 = 5) then
+			clk10s <='1';
+			cuenta1 <=0;
+		elsif cuenta1 = 9 then
+			cuenta1 <=0;
+			clk10s <='1';
+		else
+				cuenta1 <= cuenta1 +1;
+				clk10s <='0';
+		end if;
+	else
+		if (cuenta2 = 0 and cuenta1 = 0) then
+			clk10s <='1';
+			cuenta1 <=5;
+		elsif cuenta1 = 0 then
+			cuenta1 <=9;
+			clk10s <='1';
+		else
+			cuenta1 <= cuenta1 -1;
+			clk10s <='0';
+		end if;
+	end if;
+end if;
+	if cuenta1 = 0 then 
+		Q <= "1111110";
+	elsif cuenta1 = 1 then
+		Q <= "0110000";
+	elsif cuenta1 = 2 then
+		Q <= "1101101";
+	elsif cuenta1 = 3 then
+		Q <= "1111001";
+	elsif cuenta1 = 4 then
+		Q <= "0110011";
+	elsif cuenta1 = 5 then
+		Q <= "1011011";
+	elsif cuenta1 = 6 then
+		Q <= "1011111";
+	elsif cuenta1 = 7 then
+		Q <= "1110000";
+	elsif cuenta1 = 8 then
+		Q<= "1111111";
+	elsif cuenta1 = 9 then
+		Q<= "1110011";
+	end if;
+end process;
+
+decenas: process (clk10s, Reset, cuenta1, cuenta2, dir)
+begin	
+   if Reset ='1' then
+		if dir = '0' then
+			cuenta2<=0;
+		else 
+			cuenta2<=6;
+		end if;
+   elsif (clk10s'event and clk10s='1') then
+	if dir = '0' then
+		if cuenta2 = 6 then
+			cuenta2 <=0;
+		else
+			cuenta2 <= cuenta2 +1;
+		end if;
+	else
+		if cuenta2 = 0 then
+			cuenta2 <=6;
+		else
+			cuenta2 <= cuenta2 -1;
+		end if;
+	end if;
+end if;
+		if cuenta2 = 0 then 
+		W <= "1111110";
+	elsif cuenta2 = 1 then
+		W<= "0110000";
+	elsif cuenta2 = 2 then
+		W<= "1101101";
+	elsif cuenta2 = 3 then
+		W<= "1111001";
+	elsif cuenta2 = 4 then
+		W<= "0110011";
+	elsif cuenta2 = 5 then
+		W<= "1011011";
+	elsif cuenta2 = 6 then
+		W<= "1011111";
+	elsif cuenta2 = 7 then
+		W<= "1110000";
+	elsif cuenta2 = 8 then
+		W<= "1111111";
+	elsif cuenta2 = 9 then
+		W<= "1110011";
+	end if;
+end process;
+
+
+
+end Behavioral;
